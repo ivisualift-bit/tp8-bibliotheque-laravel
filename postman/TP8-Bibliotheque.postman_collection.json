@@ -1,0 +1,470 @@
+{
+  "info": {
+    "_postman_id": "96bca6bc-af7d-4175-a7f2-5e6cbf2ce05e",
+    "name": "TP8 - API Bibliothèque",
+    "description": "Scénarios de l'exercice 5. Exécuter les dossiers dans l'ordre (Run collection).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Consulter le catalogue",
+      "item": [
+        {
+          "name": "GET catalogue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres"
+              ]
+            },
+            "description": "Attendu : 200 OK, liste des livres dans data."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Ajouter un livre valide puis le consulter",
+      "item": [
+        {
+          "name": "POST livre valide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres"
+              ]
+            },
+            "description": "Attendu : 201 Created. L'identifiant est mémorisé dans la variable livreId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Clean Code\",\n  \"auteur\": \"Robert C. Martin\",\n  \"prix\": 350.75,\n  \"quantite\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "const livre = pm.response.json().data;",
+                  "pm.collectionVariables.set(\"livreId\", livre.id);",
+                  "pm.test(\"Livre créé\", () => pm.expect(livre.titre).to.eql(\"Clean Code\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET livre par id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 200 OK."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bon livre\", () => pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get(\"livreId\"))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Ajout invalide (titre vide, prix négatif)",
+      "item": [
+        {
+          "name": "POST livre invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres"
+              ]
+            },
+            "description": "Attendu : 422 Unprocessable Content avec les erreurs titre et prix.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"\",\n  \"auteur\": \"Inconnu\",\n  \"prix\": -10,\n  \"quantite\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 422\", () => pm.response.to.have.status(422));",
+                  "const e = pm.response.json().errors;",
+                  "pm.test(\"Erreurs sur titre et prix\", () => { pm.expect(e).to.have.property(\"titre\"); pm.expect(e).to.have.property(\"prix\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Modifier toutes les informations",
+      "item": [
+        {
+          "name": "PUT livre complet",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 200 OK.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Clean Code (2e édition)\",\n  \"auteur\": \"Robert Cecil Martin\",\n  \"prix\": 399.9,\n  \"quantite\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Titre modifié\", () => pm.expect(pm.response.json().data.titre).to.eql(\"Clean Code (2e édition)\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Modification complète avec seulement le prix",
+      "item": [
+        {
+          "name": "PUT avec prix seul",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 422, PUT exige tous les champs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prix\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Champs manquants signalés\", () => pm.expect(pm.response.json().errors).to.include.keys(\"titre\",\"auteur\",\"quantite\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Modifier uniquement la quantité à 0",
+      "item": [
+        {
+          "name": "PATCH quantite = 0",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 200 OK, la valeur 0 est acceptée.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantite\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Quantité à 0\", () => pm.expect(pm.response.json().data.quantite).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET vérifier les autres champs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 200 OK, titre, auteur et prix inchangés."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "const l = pm.response.json().data;",
+                  "pm.test(\"Autres champs inchangés\", () => { pm.expect(l.titre).to.eql(\"Clean Code (2e édition)\"); pm.expect(l.auteur).to.eql(\"Robert Cecil Martin\"); pm.expect(l.prix).to.eql(399.9); pm.expect(l.quantite).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Supprimer puis consulter à nouveau",
+      "item": [
+        {
+          "name": "DELETE livre",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 200 OK avec un message."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET livre supprimé",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livres/{{livreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livres",
+                "{{livreId}}"
+              ]
+            },
+            "description": "Attendu : 404 Not Found."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Message introuvable\", () => pm.expect(pm.response.json().message).to.eql(\"Livre introuvable.\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "livreId",
+      "value": ""
+    }
+  ]
+}
