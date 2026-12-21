@@ -27,4 +27,24 @@ class LivreService
     {
         return Livre::create($donnees->toArray());
     }
+
+    /**
+     * Modifie un livre : seuls les champs présents dans le DTO sont mis à jour.
+     * PUT  : le DTO contient tous les champs.
+     * PATCH: le DTO ne contient que les champs transmis, les autres restent inchangés.
+     */
+    public function modifier(Livre $livre, LivreData $donnees): Livre
+    {
+        $livre->update($donnees->toArray());
+
+        return $livre;
+    }
+
+    /**
+     * Supprime un livre du catalogue.
+     */
+    public function supprimer(Livre $livre): void
+    {
+        $livre->delete();
+    }
 }
