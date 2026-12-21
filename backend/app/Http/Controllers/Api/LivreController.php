@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\DTO\LivreData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLivreRequest;
+use App\Http\Requests\UpdateLivreRequest;
 use App\Http\Resources\LivreResource;
 use App\Models\Livre;
 use App\Services\LivreService;
@@ -48,5 +49,31 @@ class LivreController extends Controller
     public function show(Livre $livre): LivreResource
     {
         return new LivreResource($livre);
+    }
+
+    /**
+     * PUT   /api/livres/{id} : modification complète (tous les champs requis).
+     * PATCH /api/livres/{id} : modification partielle (champs transmis seulement).
+     * Réponses : 200, 404 si le livre n'existe pas, 422 si les données sont invalides.
+     */
+    public function update(UpdateLivreRequest $request, Livre $livre): LivreResource
+    {
+        $livre = $this->service->modifier($livre, LivreData::fromArray($request->validated()));
+
+        $message = $request->isMethod('PATCH')
+            ? 'Livre modifié partiellement avec succès.'
+            : 'Livre modifié avec succès.';
+
+        return (new LivreResource($livre))->additional(['message' => $message]);
+    }
+
+    /**
+     * DELETE /api/livres/{id} : supprimer un livre (200, ou 404 s'il n'existe pas).
+     */
+    public function destroy(Livre $livre): JsonResponse
+    {
+        $this->service->supprimer($livre);
+
+        return response()->json(['message' => 'Livre supprimé avec succès.'], 200);
     }
 }
