@@ -1,0 +1,21 @@
+/* Petites retouches au thème Bootstrap */
+#messages .alert {
+  margin-bottom: 1rem;
+}
+
+#table-livres td.actions {
+  white-space: nowrap;
+}
+
+#table-livres tr.en-edition {
+  --bs-table-bg: var(--bs-warning-bg-subtle);
+}
+
+.quantite-zero {
+  color: var(--bs-danger);
+  font-weight: 600;
+}
+
+#recherche {
+  min-width: 220px;
+}
